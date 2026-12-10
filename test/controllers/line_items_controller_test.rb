@@ -25,8 +25,8 @@ class LineItemsControllerTest < ActionDispatch::IntegrationTest
 
   follow_redirect!
 
-  assert_select "h2", "Your Pragmatic Cart"
-  assert_select "li", text: products(:pragprog).title
+  assert_select "h2", "Your Cart"
+  assert_select "td", "The Pragmatic Programmer"
 end
 
   test "should show line_item" do
@@ -40,15 +40,23 @@ end
   end
 
   test "should update line_item" do
-    patch line_item_url(@line_item), params: { line_item: { cart_id: @line_item.cart_id, product_id: @line_item.product_id } }
+    patch line_item_url(@line_item), params: { line_item: { product_id: @line_item.product_id } }
     assert_redirected_to line_item_url(@line_item)
   end
 
   test "should destroy line_item" do
-    assert_difference("LineItem.count", -1) do
-      delete line_item_url(@line_item)
-    end
+  post line_items_url,
+       params: { product_id: products(:pragprog).id }
 
-    assert_redirected_to line_items_url
+  cart = Cart.find(session[:cart_id])
+  line_item = cart.line_items.first
+
+  assert_difference("LineItem.count", -1) do
+    delete line_item_url(line_item)
   end
+
+  assert_redirected_to cart_url(cart)
+  assert_not LineItem.exists?(line_item.id)
+  assert Cart.exists?(cart.id)
+end
 end

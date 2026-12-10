@@ -1,6 +1,6 @@
 class ProductsController < ApplicationController
   before_action :set_product, only: %i[ show edit update destroy ]
-
+  rescue_from ActiveRecord::RecordNotFound, with: :invalid_product
   # GET /products or /products.json
   def index
     @products = Product.all
@@ -66,5 +66,9 @@ class ProductsController < ApplicationController
     # Only allow a list of trusted parameters through.
     def product_params
       params.expect(product: [ :title, :description, :image, :price ])
+    end
+
+    def invalid_product
+      redirect_to products_path, alert: "The requested product was not found."
     end
 end

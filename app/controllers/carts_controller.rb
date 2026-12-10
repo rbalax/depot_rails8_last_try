@@ -62,8 +62,12 @@ class CartsController < ApplicationController
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_cart
+      if session[:cart_id] == params[:id].to_i
       @cart = Cart.find(params.expect(:id))
-    end
+      else
+      raise ActiveRecord::RecordNotFound
+      end
+end
 
     # Only allow a list of trusted parameters through.
     def cart_params
